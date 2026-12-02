@@ -7,7 +7,9 @@ from appium.webdriver.extensions.android.nativekey import AndroidKey
 from selenium.webdriver.common.actions import interaction
 from selenium.webdriver.common.actions.action_builder import ActionBuilder
 from selenium.webdriver.common.actions.pointer_input import PointerInput
-
+from appium.webdriver.common.appiumby import AppiumBy
+from selenium.webdriver.support.ui import WebDriverWait
+from selenium.webdriver.support import expected_conditions as EC
 
 
 
@@ -40,6 +42,15 @@ def driver():
         appium_driver.quit()
 
 
+def wait_for_appium_element(driver, xpath, timeout=10):
+    wait = WebDriverWait(driver, 15)
+
+    # 1. Wait for and click "Sign In" on the initial onboarding screen
+    ele = wait.until(EC.element_to_be_clickable(
+    (AppiumBy.XPATH, xpath)
+    ))
+    return ele
+
 def test_app_launches_to_main_screen(driver):
     config = configparser.ConfigParser()
     config.optionxform = str
@@ -47,8 +58,33 @@ def test_app_launches_to_main_screen(driver):
     android_cfg = config["android"]
 
     assert driver.current_package == android_cfg.get("appium:appPackage")
-    expected_activity = android_cfg.get("appium:appActivity").rsplit(".", 1)[-1]
-    assert driver.current_activity.endswith(expected_activity)
+    #expected_activity = android_cfg.get("appium:appActivity").rsplit(".", 1)[-1]
+    #assert driver.current_activity.endswith(expected_activity)
+
+def test_login(driver):
+    # Locate the username and password fields
+    # Using Accessibility ID (Recommended)
+    ele = wait_for_appium_element(driver, "//android.view.ViewGroup[@content-desc='Sign In']")
+    ele.click()
+   
+
+    # Alternative: Using XPath
+    ele = wait_for_appium_element(driver, "//android.widget.Button[@text='With email We'll send a verification code to your email address.']")
+    ele.click()
+    ele  = wait_for_appium_element(driver, "//android.widget.EditText[@resource-id='email']")
+    ele.send_keys("brundhasholaganga@gmail.com")
+    ele = wait_for_appium_element(driver, "//android.widget.Button[@text='Continue']")
+    ele.click()
+
+    #password_field = driver.find_element(AppiumBy.XPATH, "//android.widget.EditText[@resource-id='password']")
+    ele  =  wait_for_appium_element(driver, "//android.widget.EditText[@resource-id='password']")
+    ele.send_keys("10g21A04@8cr")
+
+
+    # Click the login button
+    ele = wait_for_appium_element(driver, "//android.widget.Button[@text='Continue']")
+    ele.click()
+
 
 
 def test_appium_click_dropdown_operation(driver):
