@@ -1,4 +1,4 @@
-# Qentelli Android Automation Tests
+# Automation Tests
 
 This repository contains a Python and Appium test framework for automating an Android application. It uses pytest for test discovery and Appium's UiAutomator2 driver for interacting with the application.
 
